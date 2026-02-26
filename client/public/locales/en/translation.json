@@ -1,0 +1,41 @@
+{
+    "nav": {
+        "home": "Home",
+        "about": "About",
+        "services": "Services",
+        "projects": "Projects",
+        "contact": "Contact",
+        "switch_lang": "عربي"
+    },
+    "home": {
+        "hero_title": "Al Wajeha Technical Contracting",
+        "hero_subtitle_1": "Aluminium Cladding & Curtain Wall Installation",
+        "hero_subtitle_2": "Electrical AMC & Technical Manpower Supply UAE",
+        "hero_badge": "30 Years Experience in GCC",
+        "trust_text": "Trusted Contractors for Major Construction Projects Across the Emirates",
+        "btn_services": "Our Services",
+        "btn_contact": "Contact Us",
+        "stat_years": "Years Experience",
+        "stat_regions": "Regions Served",
+        "stat_quality": "Quality Certifications",
+        "sec_expertise_title": "Our Expertise",
+        "sec_expertise_subtitle": "Construction Services",
+        "btn_all_services": "View All Services",
+        "sec_projects_title": "Featured Projects",
+        "sec_projects_subtitle": "Realized Architecture",
+        "btn_all_projects": "View All Projects",
+        "cta_title": "Ready to build your structural vision?",
+        "cta_desc": "Get in touch with our team of technical contracting and facade experts today.",
+        "btn_cta": "Get in Touch",
+        "services": {
+            "aluminium_title": "Aluminium Cladding",
+            "aluminium_desc": "Premium commercial and residential aluminium composite panel (ACP) cladding with high durability.",
+            "glass_title": "Curtain Walls & Glass",
+            "glass_desc": "Modern glass facades, structural glazing, and curtain walls designed for GCC climate efficiency.",
+            "electrical_title": "Electrical AMC",
+            "electrical_desc": "Annual Maintenance Contracts (AMC) ensuring your building’s electrical systems operate flawlessly.",
+            "manpower_title": "Technical Manpower",
+            "manpower_desc": "Skilled technicians, engineers, and laborers supplied for both short-term & long-term construction projects."
+        }
+    }
+}
