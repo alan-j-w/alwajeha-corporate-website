@@ -1,3 +1,5 @@
+import { useState, useRef } from "react";
+import emailjs from "@emailjs/browser";
 import Container from "../components/layout/Container";
 import SectionHeading from "../components/ui/SectionHeading";
 import Card from "../components/ui/Card";
@@ -5,7 +7,95 @@ import Button from "../components/ui/Button";
 import FadeIn from "../components/motion/FadeIn";
 import { contact } from "../data/contact";
 
+const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+
 export default function Contact() {
+    const formRef = useRef();
+    const [status, setStatus] = useState("idle"); // idle | sending | success | error
+    const [formData, setFormData] = useState({
+        firstName: "", lastName: "", email: "", phone: "", location: "", message: ""
+    });
+    const [errors, setErrors] = useState({});
+
+    const nameRegex = /^[a-zA-Z\s]+$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^[0-9+\s()-]{1,15}$/;
+
+    const validate = () => {
+        const newErrors = {};
+        if (!formData.firstName.trim()) newErrors.firstName = "First name is required.";
+        else if (!nameRegex.test(formData.firstName)) newErrors.firstName = "Only letters are allowed.";
+
+        if (!formData.lastName.trim()) newErrors.lastName = "Last name is required.";
+        else if (!nameRegex.test(formData.lastName)) newErrors.lastName = "Only letters are allowed.";
+
+        if (!formData.email.trim()) newErrors.email = "Email address is required.";
+        else if (!emailRegex.test(formData.email)) newErrors.email = "Please enter a valid email address.";
+
+        if (!formData.phone.trim()) newErrors.phone = "Phone number is required.";
+        else if (!/^[0-9+\s()-]+$/.test(formData.phone)) newErrors.phone = "Only numbers are allowed.";
+        else if (formData.phone.replace(/\D/g, "").length > 15) newErrors.phone = "Phone number must not exceed 15 digits.";
+
+        if (!formData.location.trim()) newErrors.location = "Location is required.";
+
+        if (!formData.message.trim()) newErrors.message = "Please enter your message.";
+
+        return newErrors;
+    };
+
+    // Block non-letter keys in name fields (allow letters, spaces, backspace, arrows)
+    const blockNonAlpha = (e) => {
+        const allowed = /^[a-zA-Z\s]$/;
+        if (!allowed.test(e.key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.key)) {
+            e.preventDefault();
+        }
+    };
+
+    // Block non-numeric keys in phone field (allow digits, +, space, backspace, arrows)
+    const blockNonNumeric = (e) => {
+        const allowed = /^[0-9+\s()\-]$/;
+        if (!allowed.test(e.key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.key)) {
+            e.preventDefault();
+        }
+    };
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+        // Clear the error for this field as the user types
+        if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
+    };
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        const validationErrors = validate();
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
+        setStatus("sending");
+
+        const templateParams = {
+            name: `${formData.firstName} ${formData.lastName}`,
+            email: formData.email,
+            phone: formData.phone,
+            location: formData.location,
+            message: formData.message,
+        };
+
+        emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams, PUBLIC_KEY)
+            .then(() => {
+                setStatus("success");
+                setFormData({ firstName: "", lastName: "", email: "", phone: "", location: "", message: "" });
+                setErrors({});
+            })
+            .catch(() => {
+                setStatus("error");
+            });
+    };
+
     return (
         <div className="pt-20 pb-24 relative z-10">
             <Container>
@@ -68,43 +158,136 @@ export default function Contact() {
                     <FadeIn delay={0.2}>
                         <Card className="p-8 md:p-12 h-full">
                             <h3 className="text-2xl font-bold text-slate-800 mb-8">Send a Message</h3>
-                            <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-medium text-slate-700">First Name</label>
-                                        <input type="text" className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-shadow" placeholder="John" />
+
+                            {status === "success" ? (
+                                <div className="flex flex-col items-center justify-center py-16 text-center">
+                                    <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                                        <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                        </svg>
                                     </div>
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-medium text-slate-700">Last Name</label>
-                                        <input type="text" className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-shadow" placeholder="Doe" />
+                                    <h4 className="text-xl font-bold text-slate-800 mb-2">Message Sent!</h4>
+                                    <p className="text-slate-500 mb-6">Thank you for contacting us. We'll get back to you shortly.</p>
+                                    <button
+                                        onClick={() => setStatus("idle")}
+                                        className="text-brand font-medium hover:underline"
+                                    >
+                                        Send another message
+                                    </button>
+                                </div>
+                            ) : (
+                                <form ref={formRef} className="space-y-6" onSubmit={handleSubmit} noValidate>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div className="space-y-1">
+                                            <label className="text-sm font-medium text-slate-700">First Name</label>
+                                            <input
+                                                type="text"
+                                                name="firstName"
+                                                value={formData.firstName}
+                                                onChange={handleChange}
+                                                onKeyDown={blockNonAlpha}
+                                                className={`w-full px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-shadow ${errors.firstName ? 'border-red-400 bg-red-50' : 'border-slate-200'}`}
+                                                placeholder="John"
+                                            />
+                                            {errors.firstName && <p className="text-red-500 text-xs mt-1">{errors.firstName}</p>}
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label className="text-sm font-medium text-slate-700">Last Name</label>
+                                            <input
+                                                type="text"
+                                                name="lastName"
+                                                value={formData.lastName}
+                                                onChange={handleChange}
+                                                onKeyDown={blockNonAlpha}
+                                                className={`w-full px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-shadow ${errors.lastName ? 'border-red-400 bg-red-50' : 'border-slate-200'}`}
+                                                placeholder="Doe"
+                                            />
+                                            {errors.lastName && <p className="text-red-500 text-xs mt-1">{errors.lastName}</p>}
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-sm font-medium text-slate-700">Email Address</label>
-                                    <input type="email" className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-shadow" placeholder="john@example.com" />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-sm font-medium text-slate-700">Message</label>
-                                    <textarea rows="5" className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-shadow" placeholder="How can we help you?"></textarea>
-                                </div>
-                                <Button variant="primary" className="w-full text-lg py-4">
-                                    Send Message
-                                </Button>
-                            </form>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div className="space-y-1">
+                                            <label className="text-sm font-medium text-slate-700">Email Address</label>
+                                            <input
+                                                type="email"
+                                                name="email"
+                                                value={formData.email}
+                                                onChange={handleChange}
+                                                className={`w-full px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-shadow ${errors.email ? 'border-red-400 bg-red-50' : 'border-slate-200'}`}
+                                                placeholder="john@example.com"
+                                            />
+                                            {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label className="text-sm font-medium text-slate-700">Phone Number</label>
+                                            <input
+                                                type="tel"
+                                                name="phone"
+                                                value={formData.phone}
+                                                onChange={handleChange}
+                                                onKeyDown={blockNonNumeric}
+                                                maxLength={15}
+                                                className={`w-full px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-shadow ${errors.phone ? 'border-red-400 bg-red-50' : 'border-slate-200'}`}
+                                                placeholder="+971 50 000 0000"
+                                            />
+                                            {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
+                                        </div>
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-sm font-medium text-slate-700">Location / City</label>
+                                        <input
+                                            type="text"
+                                            name="location"
+                                            value={formData.location}
+                                            onChange={handleChange}
+                                            className={`w-full px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-shadow ${errors.location ? 'border-red-400 bg-red-50' : 'border-slate-200'}`}
+                                            placeholder="Dubai, UAE"
+                                        />
+                                        {errors.location && <p className="text-red-500 text-xs mt-1">{errors.location}</p>}
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-sm font-medium text-slate-700">Message</label>
+                                        <textarea
+                                            rows="5"
+                                            name="message"
+                                            value={formData.message}
+                                            onChange={handleChange}
+                                            className={`w-full px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-shadow ${errors.message ? 'border-red-400 bg-red-50' : 'border-slate-200'}`}
+                                            placeholder="How can we help you?"
+                                        />
+                                        {errors.message && <p className="text-red-500 text-xs mt-1">{errors.message}</p>}
+                                    </div>
+
+                                    {status === "error" && (
+                                        <p className="text-red-500 text-sm font-medium">
+                                            Something went wrong. Please try again or email us directly.
+                                        </p>
+                                    )}
+
+                                    <Button
+                                        variant="primary"
+                                        className="w-full text-lg py-4"
+                                        disabled={status === "sending"}
+                                    >
+                                        {status === "sending" ? "Sending..." : "Send Message"}
+                                    </Button>
+                                </form>
+                            )}
                         </Card>
                     </FadeIn>
                 </div>
 
-                {/* Placeholder for map */}
+                {/* Google Map */}
                 <FadeIn delay={0.3}>
-                    <div className="mt-16 bg-slate-200 w-full h-96 rounded-3xl flex items-center justify-center text-slate-500 border border-slate-300">
-                        <div className="text-center">
-                            <svg className="w-12 h-12 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-                            </svg>
-                            <span className="font-medium text-lg">Google Maps Placeholder</span><br />
-                            <a href={contact.mapsLink} target="_blank" rel="noreferrer" className="text-brand hover:underline text-sm">Open Maps Link</a>
-                        </div>
+                    <div className="mt-16 w-full h-[500px] md:h-[600px] rounded-3xl overflow-hidden shadow-lg border border-slate-200">
+                        <iframe
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1275.2031871755653!2d55.62238412444785!3d25.3102750379361!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ef5f353df75a393%3A0x589be05dfa624bc4!2sAl%20Wajeha%20Diesel%20Trading!5e0!3m2!1sen!2sin!4v1772178122150!5m2!1sen!2sin"
+                            className="w-full h-full border-0"
+                            allowFullScreen=""
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
+                            title="Al Wajeha Group Location"
+                        />
                     </div>
                 </FadeIn>
             </Container>
