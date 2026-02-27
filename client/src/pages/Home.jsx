@@ -126,7 +126,7 @@ export default function Home() {
             </section>
 
             {/* --- TRUST BANNER --- */}
-            <div className="bg-slate-50 border-b border-slate-200 py-6">
+            <div className="bg-transparent border-b border-slate-200 py-6">
                 <Container>
                     <div className="flex items-center justify-center gap-3 text-slate-600 font-medium">
                         <ShieldCheck className="w-6 h-6 text-brand shrink-0" />
@@ -136,7 +136,7 @@ export default function Home() {
             </div>
 
             {/* --- STATISTICS --- */}
-            <section className="py-20 bg-white relative z-10">
+            <section className="py-20 bg-transparent relative z-10">
                 <Container>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                         {[
@@ -160,7 +160,7 @@ export default function Home() {
             </section>
 
             {/* --- SERVICES GRID --- */}
-            <section className="py-24 bg-slate-50/50">
+            <section className="py-24 bg-transparent">
                 <Container>
                     <SectionHeading title={t('home.sec_expertise_title')} subtitle={t('home.sec_expertise_subtitle')} centered />
 
@@ -193,7 +193,7 @@ export default function Home() {
             </section>
 
             {/* --- PROJECTS PORTFOLIO --- */}
-            <section className="py-28 bg-white">
+            <section className="py-28 bg-transparent">
                 <Container>
                     <SectionHeading title={t('home.sec_projects_title')} subtitle={t('home.sec_projects_subtitle')} />
 
@@ -237,7 +237,7 @@ export default function Home() {
             </section>
 
             {/* --- CALL TO ACTION --- */}
-            <section className="py-24 bg-slate-50">
+            <section className="py-24 bg-transparent">
                 <Container>
                     <FadeIn>
                         <div className="bg-slate-900 rounded-[3rem] p-12 md:p-24 text-center text-white shadow-3xl relative overflow-hidden border border-white/5">

@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import Container from "./Container";
+import logoImg from "../../assets/logo1.png";
 
 export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false);
@@ -41,7 +42,8 @@ export default function Navbar() {
         <nav className={`${isHome ? 'fixed w-full' : 'sticky'} top-0 z-50 transition-all duration-300 ${isTransparent ? 'bg-transparent py-2' : 'bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm'}`}>
             <Container>
                 <div className="flex justify-between items-center h-20">
-                    <Link to="/" className={`text-2xl font-bold transition-colors ${isTransparent ? 'text-white' : 'text-slate-800'}`}>
+                    <Link to="/" className={`flex items-center gap-2 text-2xl font-bold transition-colors ${isTransparent ? 'text-white' : 'text-slate-800'}`}>
+                        <img src={logoImg} alt="Al Wajeha Group Logo" className="h-10 w-auto object-contain bg-white/10 rounded" />
                         Al Wajeha Group<span className="text-brand"></span>
                     </Link>
 
@@ -54,8 +56,8 @@ export default function Navbar() {
                                     key={link.name}
                                     to={link.path}
                                     className={`relative font-medium text-sm transition-colors ${isActive
-                                            ? (isTransparent ? "text-white font-bold" : "text-brand")
-                                            : (isTransparent ? "text-white/80 hover:text-white" : "text-slate-600 hover:text-brand")
+                                        ? (isTransparent ? "text-white font-bold" : "text-brand")
+                                        : (isTransparent ? "text-white/80 hover:text-white" : "text-slate-600 hover:text-brand")
                                         }`}
                                 >
                                     {link.name}
